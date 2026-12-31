@@ -1,6 +1,7 @@
-//! Síntese e playback dos alertas sonoros (GOAL §7). Todos os modelos são
-//! gerados proceduralmente (sem assets binários) e passam pelos limites de
-//! segurança auditiva do Anexo B: cap em -6 dBFS e fade-in de 30ms.
+//! Síntese e playback dos alertas sonoros (GOAL §7). Os modelos são
+//! gerados proceduralmente, exceto `VoiceTremBala`, que usa uma gravação
+//! embutida no binário. Todos passam pelos limites de segurança
+//! auditiva do Anexo B: cap em -6 dBFS e fade-in de 30ms.
 //!
 //! `rodio::OutputStream` embrulha um `cpal::Stream`, que não é `Send`/`Sync`
 //! em todas as plataformas — então, como em `audio::capture`, o stream de
@@ -25,6 +26,7 @@ pub enum SoundModel {
     Siren,
     StaticBurst,
     VoicePtBr,
+    VoiceTremBala,
     Heartbeat,
     Custom,
 }
@@ -36,6 +38,14 @@ pub enum AlertAudioError {
     #[error("arquivo de som customizado inválido: {0}")]
     InvalidCustomFile(String),
 }
+
+/// "Fala baixo!" do Trem Bala (TVC), embutido para funcionar offline e em
+/// qualquer plataforma sem depender do caminho de instalação.
+const TREM_BALA_MP3: &[u8] = include_bytes!("../../assets/sounds/fala_baixo_trem_bala.mp3");
+
+/// A gravação tem pico em -7,6 dBFS; o ganho a leva para perto de 0 dBFS, como
+/// os sons sintetizados, sem passar de 1.0 (fade-in e teto vêm depois).
+const TREM_BALA_GAIN: f32 = 2.3;
 
 /// Amplitude linear máxima permitida, derivada do teto de -6 dBFS.
 fn max_amplitude() -> f32 {
@@ -199,6 +209,20 @@ fn build_source(model: SoundModel, escalation: u32) -> Vec<Box<dyn Source<Item =
             silence(Duration::from_millis(40)),
             tone(370.0, Duration::from_millis(220)),
         ],
+        SoundModel::VoiceTremBala => {
+            match rodio::Decoder::new(std::io::Cursor::new(TREM_BALA_MP3)) {
+                Ok(decoded) => vec![Box::new(
+                    decoded
+                        .convert_samples::<f32>()
+                        .amplify(TREM_BALA_GAIN)
+                        .fade_in(Duration::from_millis(SOUND_FADE_IN_MS as u64)),
+                )],
+                Err(e) => {
+                    log::error!("falha ao decodificar o som do Trem Bala: {e}");
+                    Vec::new()
+                }
+            }
+        }
         SoundModel::Heartbeat => {
             let interval_ms = 700u64.saturating_sub((escalation as u64) * 100).max(300);
             vec![
@@ -322,5 +346,34 @@ impl AlertAudio {
 impl Default for AlertAudio {
     fn default() -> Self {
         Self::new()
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn trem_bala_usa_o_mesmo_id_do_frontend() {
+        assert_eq!(
+            serde_json::to_string(&SoundModel::VoiceTremBala).unwrap(),
+            "\"voice_trem_bala\""
+        );
+    }
+
+    #[test]
+    fn trem_bala_decodifica_audivel_e_sem_clipping() {
+        let mut parts = build_source(SoundModel::VoiceTremBala, 0);
+        assert_eq!(parts.len(), 1);
+        let source = parts.remove(0);
+        let samples_per_second = source.sample_rate() as f32 * source.channels() as f32;
+        let samples: Vec<f32> = source.collect();
+
+        let seconds = samples.len() as f32 / samples_per_second;
+        assert!((1.0..1.5).contains(&seconds), "duração: {seconds}s");
+
+        let peak = samples.iter().fold(0f32, |max, s| max.max(s.abs()));
+        // O pico original (11 ms) cai dentro do fade-in de segurança: ~0.79.
+        assert!((0.7..=1.0).contains(&peak), "pico: {peak}");
     }
 }

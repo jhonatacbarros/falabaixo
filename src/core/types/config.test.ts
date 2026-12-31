@@ -37,6 +37,7 @@ describe("AppConfig Zod Schemas", () => {
     expect(sound.model).toBe("double_beep");
     expect(sound.volume).toBe(50);
     expect(sound.customPath).toBeNull();
+    expect(SoundConfigSchema.parse({ model: "voice_trem_bala" }).model).toBe("voice_trem_bala");
   });
 
   it("validates custom sound entry schema", () => {

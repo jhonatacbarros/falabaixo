@@ -253,6 +253,7 @@ export const ptBR: Dictionary = {
     siren: "Sirene",
     static_burst: "Estouro de ruído",
     voice_ptbr: "Voz (fala baixo)",
+    voice_trem_bala: "Fala Baixo! (Trem Bala)",
     heartbeat: "Batida cardíaca",
     custom: "Arquivo customizado",
   },

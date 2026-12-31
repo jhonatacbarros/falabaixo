@@ -119,6 +119,7 @@ export const enUS: Dictionary = {
     siren: "Siren",
     static_burst: "Static burst",
     voice_ptbr: "Voice (fala baixo)",
+    voice_trem_bala: "Fala Baixo! (Trem Bala)",
     heartbeat: "Heartbeat",
     custom: "Custom sound file",
   },

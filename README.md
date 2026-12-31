@@ -40,7 +40,7 @@ Ele escuta o microfone em tempo real de forma **100% local**, analisa a energia 
 
 - 🎛️ **Cockpit Interativo**: Controle em tempo real com medidor dinâmico de decibéis (`dB SPL` e `dBFS`), seletor de perfis em 1 clique e ajuste rápido de sensibilidade.
 - 🎨 **8 Modelos de Alerta Visual**: Overlays desenhados sob medida para jogos competitivos, streamers ou trabalho.
-- 🔊 **Biblioteca de Sons com Títulos Personalizados**: Sons sintetizados em Rust ou upload ilimitado dos seus próprios arquivos MP3/WAV/OGG com títulos personalizados.
+- 🔊 **Biblioteca de Sons com Títulos Personalizados**: Sons sintetizados em Rust, o clássico "Fala Baixo!" do Trem Bala ou upload ilimitado dos seus próprios arquivos MP3/WAV/OGG com títulos personalizados.
 - ⚡ **Tempo de Reação Configurável (0s a 10s)**: Modo imediato instantâneo ou espera tolerante para não apitar em risadas curtas ou tosses.
 - 🛡️ **Gate de Voz em dB Ampliado (0 a 80+ dB)**: Filtra ruídos de fundo pesados como teclados mecânicos, ventiladores e coolers de PC.
 - 🌙 **Agenda Inteligente de Madrugada**: Automatiza a troca de perfis (ex: ativa perfil *Madrugada* silencioso entre 23:00 e 07:00).

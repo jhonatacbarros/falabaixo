@@ -21,6 +21,7 @@ export const SoundModelSchema = z.enum([
   "siren",
   "static_burst",
   "voice_ptbr",
+  "voice_trem_bala",
   "heartbeat",
   "custom",
 ]);
